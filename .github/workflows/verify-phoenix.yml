@@ -22,7 +22,7 @@ jobs:
           distribution: temurin
           java-version: '8'
       - name: Run PhoenixAdapterInitTest
-        run: ./mvnw -B -pl client-adapter/phoenix -am -Dmaven.test.skip=false -DskipTests=false -Dtest=PhoenixAdapterInitTest -Dsurefire.failIfNoSpecifiedTests=false test
+        run: ./mvnw -B -pl client-adapter/phoenix -am -Dmaven.test.skip=false -DskipTests=false -Dsurefire.disableXmlReport=false -DcloseTestReports=false -Dtest=PhoenixAdapterInitTest -Dsurefire.failIfNoSpecifiedTests=false test
       - name: Verify Surefire executed both tests
         run: |
           python3 - <<'PY'
