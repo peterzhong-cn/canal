@@ -1,0 +1,34 @@
+name: Phoenix Maven verification
+
+on:
+  pull_request:
+    branches: ["master"]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  phoenix-regression:
+    if: github.event.pull_request.head.ref == 'verify/phoenix-5606-maven'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Run PhoenixAdapterInitTest
+        run: ./mvnw -B -pl client-adapter/phoenix -am -Dmaven.test.skip=false -DskipTests=false -Dtest=PhoenixAdapterInitTest -Dsurefire.failIfNoSpecifiedTests=false test
+      - name: Verify Surefire executed both tests
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          report = ET.parse("client-adapter/phoenix/target/surefire-reports/TEST-com.alibaba.otter.canal.client.adapter.phoenix.test.PhoenixAdapterInitTest.xml").getroot()
+          counts = {k: int(report.attrib[k]) for k in ("tests", "failures", "errors", "skipped")}
+          print(counts)
+          assert counts == dict(tests=2, failures=0, errors=0, skipped=0)
+          PY
